@@ -2,7 +2,6 @@
 import { siteUrl } from './_lib/catalog.js';
 import { paypalBase, paypalToken } from './_lib/paypal.js';
 import { markPaid } from './_lib/orders.js';
-import { setSessionCookie } from './_lib/auth.js';
 
 /* PayPal devuelve el número de pedido en distintos lugares según el caso:
    a veces en la unidad de compra, a veces dentro del cobro. Los miramos todos. */
@@ -37,8 +36,9 @@ export default async function handler(req, res) {
     const completo = data?.status === 'COMPLETED' || yaCobrado;
 
     if (completo && orderId) {
-      const order = await markPaid(orderId, { paymentId: data.id, amount: montoDe(data), currency: 'USD' });
-      if (order) setSessionCookie(res, order.email);
+      /* no se abre sesión acá: el email del pedido lo escribe quien paga y no está verificado.
+         Para entrar a la cuenta se usa el enlace que llega por mail. */
+      await markPaid(orderId, { paymentId: data.id, amount: montoDe(data), currency: 'USD' });
       return res.redirect(302, `${site}/gracias?order=${orderId}`);
     }
     /* si el cobro salió bien pero no encontramos el número, el aviso de
