@@ -213,6 +213,7 @@ $('#accForm').addEventListener('submit', async e => {
       body: JSON.stringify({ email, password, name: $('#accName').value.trim(), news: $('#accNews').checked }),
     });
     const data = await r.json();
+    if (data.ok && data.confirm) { say(tr('Listo: te mandamos un mail para confirmar tu cuenta. Abrí el enlace para terminar (vence en 1 hora).','Done: we sent you an email to confirm your account. Open the link to finish (it expires in 1 hour).'), true); btn.innerHTML = old; btn.disabled = false; return; }
     if (data.ok) { const n = new URLSearchParams(location.search).get('next') || ''; location.href = n === 'control' ? 'control.html' : n === 'mascotas' ? 'mascotas.html' : /^\/(casa|herramientas)\/[\w\-\/]+$/.test(n) ? n : 'biblioteca.html'; return; }
     showErr(data.error);
   } catch (err) { showErr(); }
