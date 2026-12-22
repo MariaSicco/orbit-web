@@ -1,4 +1,6 @@
-/* Diagnóstico: qué falta configurar. No expone ninguna clave. */
+/* Diagnóstico: qué falta configurar. No expone ninguna clave.
+   Solo para administradoras: muestra cómo está armado el sistema por dentro. */
+import { requireAdmin } from './_lib/admin.js';
 import { hasKV } from './_lib/kv.js';
 import { hasSecret } from './_lib/auth.js';
 import { getCatalog } from './_lib/catalog.js';
@@ -8,6 +10,7 @@ import { layout } from './_lib/email.js';
 import { createHash } from 'node:crypto';
 import { FROM } from './_lib/email.js';
 export default async function handler(req, res) {
+  if (!requireAdmin(req, res)) return;
   let CAT = {};
   try { CAT = await getCatalog(); } catch {}
   /* con ?check=blob hacemos el recorrido completo: firmar, subir, leer y borrar */
