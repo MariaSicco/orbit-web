@@ -7,7 +7,7 @@ import { capiPurchase } from '../_lib/capi.js';
 import { kvSet } from '../_lib/kv.js';
 
 export default async function handler(req, res) {
-  const s = requireAdmin(req, res); if (!s) return;
+  const s = await requireAdmin(req, res); if (!s) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
   const { orderId } = await readBody(req);
   const order = await getOrder(String(orderId || ''));

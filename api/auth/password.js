@@ -5,7 +5,7 @@ import { kvGet, kvDel } from '../_lib/kv.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
-  const s = readSession(req);
+  const s = await readSession(req);
   if (!s) return res.status(401).json({ error: 'unauthorized' });
   const { password, current } = await readBody(req);
   const pw = passwordProblem(password);

@@ -175,7 +175,7 @@ async function sacarDeCasa(email, casaId) {
 }
 
 async function unirseConLink(req, res, token) {
-  const s = readSession(req);
+  const s = await readSession(req);
   const inv = await kvGet(kInvitacion(token));
   if (!s) {
     const c = inv ? await kvGet(kCasa(inv.casa)) : null;

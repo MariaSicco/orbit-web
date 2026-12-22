@@ -9,7 +9,7 @@ import { saldo } from './creditos.js';
 export const PRODUCTO_IVA = 'ob-005';
 
 export async function accesoIva(req) {
-  const s = readSession(req);
+  const s = await readSession(req);
   if (!s) return { status: 401, error: 'Entrá con tu cuenta de Orbit para usar Orbit IVA.', motivo: 'sin_sesion' };
   const admin = isAdmin(s.email);
   const compras = await getPurchases(s.email);

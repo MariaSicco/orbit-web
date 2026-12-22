@@ -33,7 +33,7 @@ export async function memberFor(email) {
 
 /* Devuelve la persona del equipo; si no, responde y devuelve null. */
 export async function requireTeam(req, res) {
-  const s = readSession(req);
+  const s = await readSession(req);
   if (!s) { res.status(401).json({ error: 'unauthorized' }); return null; }
   const m = await memberFor(s.email);
   if (!m) { res.status(403).json({ error: 'forbidden' }); return null; }

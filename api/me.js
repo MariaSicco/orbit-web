@@ -10,7 +10,7 @@ import { herramientaDe } from './_lib/herramientas.js';
 
 export default async function handler(req, res) {
   if (!hasSecret()) return res.status(503).json({ error: 'not_configured', configured: { session: false, kv: hasKV } });
-  const s = readSession(req);
+  const s = await readSession(req);
   if (!s) return res.status(401).json({ error: 'unauthorized' });
   const [purchases, orders, user, CAT, member] = await Promise.all([getPurchases(s.email), listOrders(s.email), getUser(s.email), getCatalog(), memberFor(s.email).catch(() => null)]);
   res.status(200).json({
