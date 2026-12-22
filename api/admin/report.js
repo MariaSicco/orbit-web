@@ -7,7 +7,7 @@ import { getCatalog } from '../_lib/catalog.js';
 const days = (iso, n) => iso && Date.now() - new Date(iso).getTime() < n * 86400000;
 
 export default async function handler(req, res) {
-  const s = requireAdmin(req, res); if (!s) return;
+  const s = await requireAdmin(req, res); if (!s) return;
 
   const [userKeys, orderKeys, CAT] = await Promise.all([
     kvKeys('orbit:user:*'), kvKeys('orbit:order:*'), getCatalog(),

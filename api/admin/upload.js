@@ -8,7 +8,7 @@ import { CATALOG } from '../_lib/catalog.js';
 const MAX = 2 * 1024 * 1024 * 1024; /* 2 GB */
 
 export default async function handler(req, res) {
-  const s = requireAdmin(req, res); if (!s) return;
+  const s = await requireAdmin(req, res); if (!s) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
   if (!blobReady()) return res.status(503).json({ error: 'blob_no_configurado' });
 

@@ -5,7 +5,7 @@ import { readBody } from '../_lib/auth.js';
 import { isBlobRef, refPath, datosDe } from '../_lib/blob.js';
 
 export default async function handler(req, res) {
-  const s = requireAdmin(req, res); if (!s) return;
+  const s = await requireAdmin(req, res); if (!s) return;
 
   if (req.method === 'POST') {
     const { id, ...patch } = await readBody(req);

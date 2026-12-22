@@ -475,7 +475,7 @@ export default async function handler(req, res) {
     const pet = doc?.pets?.find(p => p.id === link.petId && p.share === t);
     /* si la dueña o el dueño ya no tiene la compra, el link deja de mostrar datos */
     if (!pet || !(await hasMimitos(link.email))) return res.status(404).json({ error: 'not_found' });
-    const viewer = readSession(req);
+    const viewer = await readSession(req);
     const owner = viewer && viewer.email.toLowerCase() === link.email.toLowerCase();
     if (req.method === 'POST' && q.found) {
       const out = await foundReport(link.email, pet, t, req, await readBody(req)).catch(() => ({ error: 'error', status: 500 }));
@@ -537,7 +537,7 @@ export default async function handler(req, res) {
      se borra lo guardado y se revoca si se puede */
   if ((q.gmail || q.outlook) && String(q.gmail || q.outlook) === 'disconnect') {
     if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
-    const se = readSession(req);
+    const se = await readSession(req);
     if (!se) return res.status(401).json({ error: 'unauthorized' });
     return res.status(200).json(await disconnectAnyway(q.gmail ? gmail : outlook, req, se.email));
   }
@@ -655,7 +655,7 @@ export default async function handler(req, res) {
     catch { return res.status(500).json({ error: 'no_pudimos_abrir' }); }
   }
   if (req.method === 'GET') {
-    renewSessionCookie(req, res, readSession(req));
+    renewSessionCookie(req, res, await readSession(req));
     const doc = await withSitterLogs((await kvGet(docKey(s.email))) || { pets: [], rev: 0 }, s.email);
     /* estado de los links del cuidador: activo y hasta cuándo, o vencido (la app lo muestra) */
     const sitterLinks = {};

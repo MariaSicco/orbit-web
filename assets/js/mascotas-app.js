@@ -2184,6 +2184,7 @@ function renderCuenta() {
       ${gmailAccount()}
       ${resetOk ? resetSection() : ''}
       <button class="btn ghost wide" data-act="logout">${I('logout')} Cerrar sesión</button>
+      <button class="link" data-act="logoutAll" style="align-self:center">Cerrar sesión en todos mis dispositivos</button>
       <button class="link danger" data-act="deleteAsk" style="align-self:center">${I('trash')} Borrar mi cuenta</button>
     </div></div>`;
 }
@@ -2296,6 +2297,15 @@ function exportCopy() {
   const data = { app: 'mimitos-by-orbit', version: 2, exportedAt: new Date().toISOString(), pets: doc.pets };
   download(`mimitos-copia-${iso(Z.today())}.json`, JSON.stringify(data, null, 1), 'application/json');
   toast('Copia descargada. En iPhone la encontrás en Archivos › Descargas.');
+}
+/* Corta la sesión en todos los otros celus y compus (api/auth/logout.js?todos=1). Acá sigue adentro. */
+async function logoutAll() {
+  if (!confirm('¿Cerrar la sesión en todos tus otros dispositivos? Acá seguís adentro.')) return;
+  try {
+    const r = await fetch('/api/auth/logout?todos=1', { method: 'POST' });
+    if (!r.ok) throw new Error();
+    toast('Listo: cerramos la sesión en todos tus otros dispositivos.');
+  } catch { toast('No se pudo. Probá de nuevo en un rato.'); }
 }
 async function logout() {
   mailOlvidar(); gm = null; bulk = null;
@@ -3800,6 +3810,7 @@ document.addEventListener('click', e => {
     case 'resetAsk': return resetOk ? resetPanel() : null;
     case 'deleteAsk': return deletePanel();
     case 'logout': return logout();
+    case 'logoutAll': return logoutAll();
     case 'aOn': return enablePush();
     case 'aOff': return disablePush();
     case 'aTest': return notifyPost({ test: true }).then(() => toast('Mandado. Llega en unos segundos.')).catch(() => toast('No se pudo mandar.'));

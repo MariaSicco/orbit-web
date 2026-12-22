@@ -70,7 +70,7 @@ test('regalo desde el panel: solo admin; el link abre la herramienta con la sesi
   assert.deepEqual([a.code, a.l], [302, '/herramientas/iva#calculadora']);
   const cookie = a.h['Set-Cookie'][0].split(';')[0];
   const { readSession } = await import('../api/_lib/auth.js');
-  assert.equal(readSession({ headers: { cookie } }).email, email);
+  assert.equal((await readSession({ headers: { cookie } })).email, email);
   assert.equal((await llamar(extraer, { email })).saldo, 1500);
   // Regalar de nuevo: no suma lecturas y el link viejo deja de andar
   r = await llamar(regalar, { email: 'admin@orbit.test', metodo: 'POST', body: { email } });

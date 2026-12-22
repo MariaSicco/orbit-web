@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual, randomBytes, scryptSync } from 'node:crypto';
+import { kvGet, kvSet } from './kv.js';
 
 const SECRET = process.env.SESSION_SECRET || '';
 const COOKIE = 'orbit_session';
@@ -14,10 +15,12 @@ export const hasSecret = () => SECRET.length >= 16;
 export const newToken = () => randomBytes(32).toString('base64url');
 
 export function makeSession(email) {
-  const payload = b64(JSON.stringify({ email, exp: Date.now() + MAX_AGE * 1000 }));
+  /* iat: cuándo se abrió, para poder cortar de golpe todas las sesiones de una cuenta */
+  const payload = b64(JSON.stringify({ email, iat: Date.now(), exp: Date.now() + MAX_AGE * 1000 }));
   return `${payload}.${sign(payload)}`;
 }
-export function readSession(req) {
+/* Lee la cookie y comprueba la firma, sin mirar la base. Usar readSession. */
+export function parseSession(req) {
   const raw = (req.headers.cookie || '').split(';').map(c => c.trim()).find(c => c.startsWith(COOKIE + '='));
   if (!raw || !hasSecret()) return null;
   const [payload, sig] = raw.slice(COOKIE.length + 1).split('.');
@@ -29,6 +32,21 @@ export function readSession(req) {
     const data = JSON.parse(unb64(payload));
     return data.exp > Date.now() ? data : null;
   } catch { return null; }
+}
+/* «Cerrar sesión en todos los dispositivos»: guarda desde cuándo valen las sesiones
+   de esa cuenta. Cualquier cookie abierta antes deja de servir en todos lados. */
+const desdeKey = email => `orbit:sesiones-desde:${String(email).toLowerCase()}`;
+export async function revokeAllSessions(email) {
+  await kvSet(desdeKey(email), Date.now(), MAX_AGE + 86400);
+}
+/* La sesión vale si la firma es buena, no venció y no fue cortada después.
+   Si no podemos leer la base, no la damos por buena (falla cerrada). */
+export async function readSession(req) {
+  const s = parseSession(req);
+  if (!s?.email) return null;
+  let desde;
+  try { desde = Number(await kvGet(desdeKey(s.email))) || 0; } catch { return null; }
+  return (s.iat || 0) >= desde ? s : null;
 }
 /* Con Max-Age: la sesión queda guardada aunque cierres el navegador o la app
    de la pantalla de inicio (en el iPhone, las cookies de sesión se pierden al cerrarla). */

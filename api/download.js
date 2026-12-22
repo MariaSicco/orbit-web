@@ -8,7 +8,7 @@ import { fileUrlFor, envFileName } from './_lib/catalog.js';
 import { isBlobRef, refPath, signedGet } from './_lib/blob.js';
 
 export default async function handler(req, res) {
-  const s = readSession(req);
+  const s = await readSession(req);
   if (!s) return res.status(401).json({ error: 'unauthorized' });
   const id = String(req.query?.id || '');
   const purchases = await getPurchases(s.email);

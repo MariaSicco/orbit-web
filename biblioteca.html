@@ -200,6 +200,10 @@
           <div><span class="mono dim"><span data-l="es">Esta sesión</span><span data-l="en">This session</span></span><p style="margin:8px 0 0;font-size:15px;opacity:.65"><span data-l="es">Cerrá la sesión si estás en una compu que no es tuya.</span><span data-l="en">Sign out if you’re on a computer that isn’t yours.</span></p></div>
           <button class="btn btn-line" id="out2"><span data-l="es">Cerrar sesión</span><span data-l="en">Sign out</span></button>
         </div>
+        <div class="danger">
+          <div><span class="mono dim"><span data-l="es">Todos tus dispositivos</span><span data-l="en">All your devices</span></span><p style="margin:8px 0 0;font-size:15px;opacity:.65"><span data-l="es">Si entraste en un celu o una compu que ya no usás, o perdiste uno, cerrá la sesión en todos lados. Acá seguís adentro.</span><span data-l="en">If you signed in on a phone or computer you no longer use, or lost one, sign out everywhere. You stay signed in here.</span></p><p class="fmsg" id="outAllMsg" role="status" aria-live="polite"></p></div>
+          <button class="btn btn-line" id="outAll"><span data-l="es">Cerrar en todos</span><span data-l="en">Sign out everywhere</span></button>
+        </div>
       </div>
 
       <div class="blk">
@@ -263,6 +267,15 @@ const signOut = async () => {
   location.href = 'acceso.html?salir=1';
 };
 $('#out').onclick = signOut; $('#out2').onclick = signOut;
+$('#outAll').onclick = async () => {
+  if (!confirm(tr('¿Cerrar la sesión en todos tus otros dispositivos? Acá seguís adentro.', 'Sign out on all your other devices? You stay signed in here.'))) return;
+  const msg = $('#outAllMsg');
+  try {
+    const r = await fetch('/api/auth/logout?todos=1', { method: 'POST' });
+    if (!r.ok) throw new Error();
+    msg.textContent = tr('Listo: cerramos la sesión en todos tus otros dispositivos.', 'Done: you’re signed out on all your other devices.');
+  } catch (e) { msg.textContent = tr('No se pudo. Probá de nuevo en un rato.', 'It didn’t work. Try again in a moment.'); }
+};
 
 /* ── datos ── */
 const purchases = (me.purchases || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date));

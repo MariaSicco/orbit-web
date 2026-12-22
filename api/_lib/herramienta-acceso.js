@@ -19,7 +19,7 @@ export async function compraDe(email, productId) {
 export const accesoExtraKey = (productId, email) => `orbit:acceso-extra:${productId}:${String(email).toLowerCase()}`;
 
 export async function accesoHerramienta(req, productId) {
-  const s = readSession(req);
+  const s = await readSession(req);
   if (!s) return { ok: false, status: 401, motivo: 'sin_sesion', error: 'Entrá con tu cuenta de Orbit para usar esta herramienta.' };
   if (isAdmin(s.email)) return { ok: true, email: s.email, admin: true, compra: null };
   let compra;
